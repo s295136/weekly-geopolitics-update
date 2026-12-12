@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全球地緣政治熱點與美軍部署情報儀表板</title>
+  <meta name="description" content="每週更新之全球 19 大地緣政治熱點、美軍六大地理作戰司令部、18 座海外軍事基地與每週部署異動追蹤儀表板。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Command Header -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-emblem" aria-hidden="true">
+            <span class="pulse-dot"></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9.5" />
+              <ellipse cx="12" cy="12" rx="4.2" ry="9.5" />
+              <line x1="2.5" y1="12" x2="21.5" y2="12" />
+              <path d="M4.5 7.5h15M4.5 16.5h15" opacity="0.6" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1 id="site-title">全球地緣政治熱點與美軍部署情報儀表板</h1>
+            <p class="brand-sub" id="site-subtitle">Global Geopolitical Hotspots &amp; U.S. Force Posture Tracker</p>
+          </div>
+        </div>
+
+        <div class="header-meta">
+          <div class="meta-pill meta-week">
+            <span class="meta-label">週次</span>
+            <span class="meta-value mono" id="meta-week">--</span>
+          </div>
+          <div class="meta-pill">
+            <span class="meta-label">最新更新</span>
+            <span class="meta-value mono" id="meta-updated">--</span>
+          </div>
+          <div class="meta-pill meta-schedule">
+            <span class="status-dot"></span>
+            <span class="meta-value" id="meta-schedule">每週日 21:50</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Bar -->
+      <nav class="nav-bar" aria-label="主要視圖切換">
+        <div class="nav-inner">
+          <button class="nav-tab active" data-view="overview">
+            <span class="nav-code mono">01</span> 戰略總覽與地圖
+          </button>
+          <button class="nav-tab" data-view="hotspots">
+            <span class="nav-code mono">02</span> 19 大熱點矩陣
+          </button>
+          <button class="nav-tab" data-view="commands">
+            <span class="nav-code mono">03</span> 美軍六大司令部
+          </button>
+          <button class="nav-tab" data-view="bases">
+            <span class="nav-code mono">04</span> 18 座海外基地
+          </button>
+          <button class="nav-tab" data-view="weekly">
+            <span class="nav-code mono">05</span> 每週異動與間接戰略
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <!-- VIEW 1: OVERVIEW & INTERACTIVE MAP -->
+      <section id="view-overview" class="view-section active">
+        <!-- Executive Brief Banner -->
+        <div class="brief-banner">
+          <div class="brief-badge mono">WEEKLY BRIEFING</div>
+          <p id="executive-summary" class="brief-text"></p>
+        </div>
+
+        <!-- KPI Strip -->
+        <div class="kpi-grid" id="kpi-grid"></div>
+
+        <!-- Map + Weekly Shifts Workspace -->
+        <div class="overview-grid">
+          <!-- Interactive World Map Card -->
+          <div class="panel map-panel">
+            <div class="panel-header map-header">
+              <div>
+                <h2 class="panel-title">全球地緣熱點與美軍基地態勢圖</h2>
+                <p class="panel-caption">Natural Earth 投影 · 點擊任意熱點或基地檢視完整部署情資，支援滾輪縮放與拖曳</p>
+              </div>
+              <div class="map-controls-group">
+                <div class="layer-toggles" role="group" aria-label="地圖圖層切換">
+                  <label class="toggle-chip active" id="toggle-hotspots-label">
+                    <input type="checkbox" id="layer-hotspots" checked />
+                    <span class="chip-swatch swatch-critical"></span>熱點
+                  </label>
+                  <label class="toggle-chip active" id="toggle-bases-label">
+                    <input type="checkbox" id="layer-bases" checked />
+                    <span class="chip-swatch swatch-base"></span>海外基地
+                  </label>
+                  <label class="toggle-chip" id="toggle-changed-label">
+                    <input type="checkbox" id="layer-changed-only" />
+                    <span class="chip-swatch swatch-changed"></span>僅本週異動
+                  </label>
+                </div>
+                <div class="zoom-controls">
+                  <button class="icon-btn" id="btn-zoom-in" title="放大地圖" aria-label="放大地圖">+</button>
+                  <button class="icon-btn" id="btn-zoom-out" title="縮小地圖" aria-label="縮小地圖">−</button>
+                  <button class="icon-btn icon-btn-text" id="btn-zoom-reset" title="重置視角">重置</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Theater Quick Filter Pills -->
+            <div class="map-filter-bar" id="map-filter-bar"></div>
+
+            <!-- SVG Map Stage -->
+            <div class="map-stage" id="map-stage">
+              <svg id="world-map-svg" viewBox="0 0 1200 620" role="img" aria-label="全球地緣政治熱點互動地圖">
+                <defs>
+                  <radialGradient id="oceanGrad" cx="50%" cy="45%" r="65%">
+                    <stop offset="0%" stop-color="#111d30" />
+                    <stop offset="100%" stop-color="#070c14" />
+                  </radialGradient>
+                  <filter id="glowRed" x="-50%" y="-50%" width="200%" height="200%">
+                    <feGaussianBlur stdDeviation="3.5" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                  <filter id="glowCyan" x="-50%" y="-50%" width="200%" height="200%">
+                    <feGaussianBlur stdDeviation="2.5" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+                <g id="map-viewport"></g>
+              </svg>
+              <div id="map-tooltip" class="map-tooltip hidden" role="tooltip"></div>
+            </div>
+
+            <!-- Map Legend Footer -->
+            <div class="map-legend">
+              <div class="legend-items">
+                <span class="legend-item"><span class="dot dot-critical"></span>極高風險 (85+)</span>
+                <span class="legend-item"><span class="dot dot-high"></span>高度警戒 (70-84)</span>
+                <span class="legend-item"><span class="dot dot-elevated"></span>中度警戒 (&lt;70)</span>
+                <span class="legend-item"><span class="diamond-swatch"></span>美軍海外基地</span>
+                <span class="legend-item"><span class="ring-swatch"></span>本週發生異動</span>
+              </div>
+              <div class="legend-hint mono" id="map-zoom-indicator">1.0x · 19 熱點 / 18 基地</div>
+            </div>
+          </div>
+
+          <!-- Latest Weekly Shifts Sidebar -->
+          <aside class="panel shifts-panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">本週關鍵異動速報</h2>
+                <p class="panel-caption mono" id="sidebar-week-range">--</p>
+              </div>
+              <button class="text-btn" id="btn-go-weekly">完整歸檔 →</button>
+            </div>
+            <div class="shifts-list" id="overview-shifts-list"></div>
+          </aside>
+        </div>
+
+        <!-- 4 Geopolitical Characteristics Strip -->
+        <div class="panel classifications-panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">全球地緣風險四大結構性驅動分類</h2>
+              <p class="panel-caption">點擊分類標籤可快速篩選對應的熱點區域</p>
+            </div>
+          </div>
+          <div class="class-grid" id="classifications-grid"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: 19 HOTSPOTS MATRIX -->
+      <section id="view-hotspots" class="view-section">
+        <div class="section-toolbar">
+          <div>
+            <h2 class="section-heading">全球 19 大地緣政治與衝突熱點矩陣</h2>
+            <p class="section-desc">依地理板塊、風險等級、美軍介入模式篩選，點擊任一卡片檢視部隊編制與最新異動。</p>
+          </div>
+          <div class="filter-controls">
+            <input type="search" id="hotspot-search" class="search-input" placeholder="搜尋熱點、部隊或行為者…" />
+            <select id="filter-region" class="select-input">
+              <option value="all">全部地理板塊</option>
+            </select>
+            <select id="filter-risk" class="select-input">
+              <option value="all">全部風險等級</option>
+              <option value="critical">極高風險 (Critical)</option>
+              <option value="high">高度警戒 (High)</option>
+              <option value="elevated">中度警戒 (Elevated)</option>
+            </select>
+            <select id="filter-posture" class="select-input">
+              <option value="all">全部美軍姿態</option>
+              <option value="direct">直接部署軍力</option>
+              <option value="hybrid">混合（軍援＋周邊協防）</option>
+              <option value="indirect">未直接駐軍（間接制衡）</option>
+            </select>
+          </div>
+        </div>
+        <div class="result-bar">
+          <span id="hotspot-count-label" class="mono">顯示 19 / 19 個熱點</span>
+          <button class="text-btn" id="btn-reset-hotspot-filters">重設篩選</button>
+        </div>
+        <div class="hotspot-cards-grid" id="hotspot-cards-grid"></div>
+      </section>
+
+      <!-- VIEW 3: 6 COMBATANT COMMANDS -->
+      <section id="view-commands" class="view-section">
+        <div class="section-toolbar">
+          <div>
+            <h2 class="section-heading">美軍全球六大地理作戰司令部（GCCs）</h2>
+            <p class="section-desc">依據《聯合司令部計畫》（UCP）劃分之全球責任區（AOR）、主力軍種編制與轄下熱點對照。</p>
+          </div>
+        </div>
+        <div class="commands-grid" id="commands-grid"></div>
+
+        <div class="panel logic-panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">司令部劃分背後的地緣戰略邏輯</h2>
+              <p class="panel-caption">理解跨洲邊界設計與「全球整合」（Global Integration）跨戰區協作機制</p>
+            </div>
+          </div>
+          <div class="logic-grid" id="command-logic-grid"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: 18 OVERSEAS BASES -->
+      <section id="view-bases" class="view-section">
+        <div class="section-toolbar">
+          <div>
+            <h2 class="section-heading">美軍全球 18 座主要海外軍事基地網絡</h2>
+            <p class="section-desc">涵蓋「永久性大型基地（主力樞紐）＋前沿作戰基地（區域跳板）＋合作安全點（輪駐設施）」三層結構。</p>
+          </div>
+          <div class="filter-controls">
+            <input type="search" id="base-search" class="search-input" placeholder="搜尋基地、國家、軍種或裝備…" />
+            <select id="filter-base-command" class="select-input">
+              <option value="all">全部作戰司令部</option>
+            </select>
+            <select id="filter-base-tier" class="select-input">
+              <option value="all">全部基地層級</option>
+              <option value="永久性大型基地">永久性大型基地</option>
+              <option value="前沿作戰基地">前沿作戰基地</option>
+              <option value="合作安全點">合作安全點</option>
+            </select>
+          </div>
+        </div>
+        <div class="panel table-panel">
+          <div class="table-wrap">
+            <table class="intel-table">
+              <thead>
+                <tr>
+                  <th>基地名稱</th>
+                  <th>位置</th>
+                  <th>司令部 / 軍種</th>
+                  <th>層級</th>
+                  <th>核心戰略定位</th>
+                  <th>最新動態</th>
+                </tr>
+              </thead>
+              <tbody id="bases-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: WEEKLY TIMELINE & INDIRECT STRATEGIES -->
+      <section id="view-weekly" class="view-section">
+        <div class="weekly-layout">
+          <div class="weekly-main">
+            <div class="section-toolbar">
+              <div>
+                <h2 class="section-heading">每週地緣異動與美軍部署歸檔</h2>
+                <p class="section-desc">每週日 21:50 自動追蹤並歸檔全球熱點升溫／降溫與兵力調整紀錄。</p>
+              </div>
+              <div class="filter-controls">
+                <select id="weekly-archive-select" class="select-input mono"></select>
+              </div>
+            </div>
+
+            <div class="panel weekly-report-card" id="weekly-report-container"></div>
+          </div>
+
+          <aside class="weekly-aside">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">美軍未直接駐軍區五大間接制衡策略</h2>
+                  <p class="panel-caption">針對烏克蘭、加薩前線、緬甸、中印邊界、薩赫爾、剛果東部等區域之替代戰略</p>
+                </div>
+              </div>
+              <div class="strategies-stack" id="indirect-strategies-list"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div>
+          <strong>全球地緣政治熱點與美軍部署情報儀表板</strong> · 資料結構與介面分離，支援每週自動更新與歷史快照歸檔
+        </div>
+        <div class="mono footer-meta" id="footer-meta">DATA: data/geopolitics.json</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Slide-Over Dossier Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+  <aside id="detail-drawer" class="detail-drawer hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-kicker mono" id="drawer-kicker">--</div>
+        <h2 class="drawer-title" id="drawer-title">--</h2>
+        <p class="drawer-subtitle" id="drawer-subtitle">--</p>
+      </div>
+      <button class="icon-btn drawer-close" id="btn-close-drawer" aria-label="關閉詳情面板">✕</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <!-- Self-contained Data Bundles (works via both file:// and HTTP hosting) -->
+  <script src="data/world-geo.js"></script>
+  <script src="data/geopolitics-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
